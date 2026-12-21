@@ -39,7 +39,7 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
 /* nav */
 body{overflow-x:clip}
 header{position:sticky;top:0;z-index:10;background:var(--bg)}
-header::before{content:"";position:absolute;top:0;bottom:0;left:-50vw;right:-50vw;background:var(--bg);border-bottom:1px solid var(--line);z-index:-1}
+header::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--bg);border-bottom:1px solid var(--line);z-index:-1}
 section{scroll-margin-top:72px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;flex-wrap:wrap}
 .brand{font:700 15px var(--mono);color:var(--text);text-decoration:none}
@@ -47,6 +47,11 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:16px;paddi
 nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
 nav ul a{font:500 13px var(--mono);color:var(--dim);text-decoration:none}
 nav ul a:hover{color:var(--text)}
+.menu-btn{display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;padding:0 9px;background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.menu-btn span{display:block;height:2px;background:var(--text);border-radius:2px;transition:transform .2s,opacity .2s}
+nav.open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+nav.open .menu-btn span:nth-child(2){opacity:0}
+nav.open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
 /* hero */
 .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;padding:48px 0 64px}
@@ -134,6 +139,10 @@ footer{padding:32px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
   .hero{grid-template-columns:1fr;padding-top:24px}
   .entry{grid-template-columns:1fr;gap:6px}
   .arrow{display:none}
+  .menu-btn{display:flex}
+  nav ul{display:none;width:100%;flex-direction:column;gap:0;padding:4px 0 10px;border-top:1px solid var(--line)}
+  nav.open ul{display:flex}
+  nav ul a{display:block;padding:11px 0;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.cursor{animation:none}html{scroll-behavior:auto}}
 </style>
@@ -144,7 +153,8 @@ footer{padding:32px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
 <header>
   <nav aria-label="Primary">
     <a class="brand" href="#top">srihitha<span>.</span>dev</a>
-    <ul>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
+    <ul id="navlinks">
       <li><a href="#top">home</a></li>
       <li><a href="#stack">stack</a></li>
       <li><a href="#experience">experience</a></li>
@@ -343,6 +353,16 @@ footer{padding:32px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
 
   // The address is assembled in the browser on click, so it never appears as text in the page source.
   function addr(){var u="challasrihitha98",d="gmail",t="com";return u+String.fromCharCode(64)+d+"."+t;}
+  var nav=document.querySelector("nav"), menuBtn=document.getElementById("menuBtn");
+  function setMenu(open){
+    nav.classList.toggle("open",open);
+    menuBtn.setAttribute("aria-expanded",String(open));
+    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
+  }
+  menuBtn.addEventListener("click",function(){setMenu(!nav.classList.contains("open"));});
+  Array.prototype.forEach.call(document.querySelectorAll("#navlinks a"),function(a){a.addEventListener("click",function(){setMenu(false);});});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false);});
+
   var copy=document.getElementById("copy");
   copy.addEventListener("click",function(){
     var t=addr();
